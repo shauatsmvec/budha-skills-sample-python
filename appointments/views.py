@@ -5,7 +5,6 @@ from django.core.cache import cache
 from .models import Patient
 from .forms import PatientForm
 
-
 def index(request):
 
     # Delete patient
@@ -16,10 +15,7 @@ def index(request):
         patient = get_object_or_404(Patient, id=patient_id)
 
         patient.delete()
-
-        # Clear patient cache
         cache.delete('patient_list')
-
         return redirect('/')
 
     # Edit patient
@@ -43,10 +39,7 @@ def index(request):
         if form.is_valid():
 
             form.save()
-
-            # Clear patient cache
             cache.delete('patient_list')
-
             return redirect('/')
 
     else:
@@ -68,7 +61,6 @@ def index(request):
             ).order_by('-id')
         )
 
-      
         cache.set('patient_list', patients, timeout=300)
 
     return render(
