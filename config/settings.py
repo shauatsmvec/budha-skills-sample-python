@@ -26,10 +26,12 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.environ["SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG") == "True" 
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = os.getenv(
+    "ALLOWED_HOSTS",
+    "localhost,127.0.0.1"
+).split(",")
 
 # Application definition
 
@@ -133,16 +135,17 @@ MAILERS = {
     },
 }
 
-CACHES ={
-
+CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "redis://127.0.0.1:6379/1",
-           "OPTIONS": {
+        "LOCATION": os.getenv(
+            "REDIS_URL",
+            "redis://127.0.0.1:6379/1"
+        ),
+        "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
         },
-
-           "KEY_PREFIX": "doctor_appointment",
-           "TIMEOUT":300,
+        "KEY_PREFIX": "doctor_appointment",
+        "TIMEOUT": 300,
     }
 }

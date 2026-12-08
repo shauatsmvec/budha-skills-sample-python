@@ -1,0 +1,156 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Students | Student Management System{% endblock %}
+{% block page_title %}Students Directory{% endblock %}
+{% block page_subtitle %}Search, filter, inspect, edit, and manage all student records{% endblock %}
+
+{% block content %}
+<div class="toolbar-meta">
+    <span class="cache-pill {% if cache_hit %}cache-hit{% else %}cache-miss{% endif %}">
+        {% if cache_hit %}
+            Data Source: Redis Cache (HIT)
+        {% else %}
+            Data Source: PostgreSQL (Cache MISS &rarr; Cached in Redis)
+        {% endif %}
+    </span>
+    <span class="result-count">{{ total_filtered }} matching student{{ total_filtered|pluralize }}</span>
+</div>
+
+<section class="card">
+    <form method="get" action="{% url 'student_list' %}" class="filter-bar">
+        <div class="filter-field filter-search">
+            <label for="searchInput">Search</label>
+            <input
+                type="text"
+                id="searchInput"
+                name="q"
+                value="{{ search_query }}"
+                class="form-control"
+                placeholder="Search by full name or Student ID (e.g., STU-2026-001)"
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="departmentSelect">Department</label>
+            <select id="departmentSelect" name="department" class="form-select">
+                <option value="">All Departments</option>
+                {% for code, label in department_choices %}
+                    <option value="{{ code }}" {% if department_filter == code %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="statusSelect">Status</label>
+            <select id="statusSelect" name="status" class="form-select">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            {% if search_query or department_filter or status_filter %}
+                <a href="{% url 'student_list' %}" class="btn btn-outline">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if page_obj.object_list %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Phone</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in page_obj %}
+                        <tr>
+                            <td><span class="code-badge">{{ student.student_id }}</span></td>
+                            <td>
+                                <a href="{% url 'student_detail' student.id %}" class="student-link">
+                                    {{ student.full_name }}
+                                </a>
+                                <div class="cell-sub">{{ student.email }}</div>
+                            </td>
+                            <td>{{ student.phone }}</td>
+                            <td>{{ student.department_display }}</td>
+                            <td>{{ student.year_display }}</td>
+                            <td>
+                                <span class="status-badge {% if student.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+                                    {{ student.status }}
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <a href="{% url 'student_detail' student.id %}" class="btn btn-sm btn-outline">View</a>
+                                <a href="{% url 'student_update' student.id %}" class="btn btn-sm btn-secondary">Edit</a>
+                                <a href="{% url 'student_delete' student.id %}" class="btn btn-sm btn-danger">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="pagination-bar" aria-label="Student list pagination">
+                <div class="pagination-info">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </div>
+                <div class="pagination-controls">
+                    {% if page_obj.has_previous %}
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if department_filter %}&department={{ department_filter|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}">
+                            &laquo; Previous
+                        </a>
+                    {% else %}
+                        <span class="page-link disabled">&laquo; Previous</span>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <span class="page-link active">{{ num }}</span>
+                        {% else %}
+                            <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if department_filter %}&department={{ department_filter|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if department_filter %}&department={{ department_filter|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}">
+                            Next &raquo;
+                        </a>
+                    {% else %}
+                        <span class="page-link disabled">Next &raquo;</span>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            {% if search_query or department_filter or status_filter %}
+                <h3>No matching students found</h3>
+                <p>Try clearing your search query or adjusting the department/status filters.</p>
+                <a href="{% url 'student_list' %}" class="btn btn-outline">Clear Filters</a>
+            {% else %}
+                <h3>No students added yet</h3>
+                <p>Click below to register your first student in PostgreSQL.</p>
+                <a href="{% url 'student_create' %}" class="btn btn-primary">+ Add Student</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+Django>=6.1,<6.2
+psycopg[binary]>=3.3,<3.4
+django-redis>=7.0,<7.1
+redis>=5.0
+python-dotenv>=1.0

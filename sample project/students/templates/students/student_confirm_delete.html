@@ -1,0 +1,29 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Delete {{ student.full_name }} | Student Management System{% endblock %}
+{% block page_title %}Delete Student{% endblock %}
+{% block page_subtitle %}Confirm permanent removal of this student record{% endblock %}
+
+{% block content %}
+<section class="card delete-card">
+    <div class="delete-warning">
+        <h2>Confirm Deletion</h2>
+        <p>
+            Are you sure you want to permanently delete
+            <strong>{{ student.full_name }}</strong>
+            (<span class="code-badge">{{ student.student_id }}</span>)?
+        </p>
+        <p class="card-subtitle">
+            This removes the record from PostgreSQL and invalidates the Redis student cache.
+        </p>
+    </div>
+
+    <form method="post" class="delete-form" data-confirm-delete="{{ student.full_name }}">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Yes, Delete Student</button>
+            <a href="{% url 'student_detail' student.pk %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

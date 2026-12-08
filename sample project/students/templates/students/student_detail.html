@@ -1,0 +1,83 @@
+{% extends 'students/base.html' %}
+
+{% block title %}{{ student.full_name }} | Student Management System{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block page_subtitle %}Detailed academic and contact information{% endblock %}
+
+{% block content %}
+<section class="card detail-card">
+    <div class="card-header">
+        <div>
+            <div class="detail-title-row">
+                <h2>{{ student.full_name }}</h2>
+                <span class="code-badge">{{ student.student_id }}</span>
+                <span class="status-badge {% if student.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+                    {{ student.status }}
+                </span>
+            </div>
+            <p class="card-subtitle">{{ student.get_department_display }} &bull; {{ student.get_year_of_study_display }}</p>
+        </div>
+
+        <div class="actions-cell">
+            <a href="{% url 'student_update' student.pk %}" class="btn btn-secondary">Edit</a>
+            <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger">Delete</a>
+            <a href="{% url 'student_list' %}" class="btn btn-outline">All Students</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <span class="detail-label">Student ID</span>
+            <span class="detail-value">{{ student.student_id }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Full Name</span>
+            <span class="detail-value">{{ student.full_name }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Email Address</span>
+            <span class="detail-value">{{ student.email }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Phone Number</span>
+            <span class="detail-value">{{ student.phone }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Department</span>
+            <span class="detail-value">{{ student.get_department_display }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Year of Study</span>
+            <span class="detail-value">{{ student.get_year_of_study_display }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Gender</span>
+            <span class="detail-value">{{ student.gender|default:"Not specified" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Date of Birth</span>
+            <span class="detail-value">{{ student.date_of_birth|date:"M d, Y"|default:"Not specified" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Enrollment Date</span>
+            <span class="detail-value">{{ student.enrollment_date|date:"M d, Y" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Status</span>
+            <span class="detail-value">{{ student.status }}</span>
+        </div>
+        <div class="detail-item detail-item-full">
+            <span class="detail-label">Address</span>
+            <span class="detail-value">{{ student.address|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Created At</span>
+            <span class="detail-value">{{ student.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Last Updated</span>
+            <span class="detail-value">{{ student.updated_at|date:"M d, Y H:i" }}</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

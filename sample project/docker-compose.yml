@@ -1,0 +1,55 @@
+services:
+  # 1. PostgreSQL Database Container
+  db:
+    image: postgres:16-alpine
+    container_name: sms_postgres
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sms_network
+
+  # 2. Redis Cache Container
+  redis:
+    image: redis:7-alpine
+    container_name: sms_redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sms_network
+
+  # 3. Django Web Application Container
+  # Note: Uses Django's built-in development server for local learning, NOT production.
+  web:
+    build: .
+    container_name: sms_django
+    env_file:
+      - .env
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - sms_network
+
+volumes:
+  postgres_data:
+
+networks:
+  sms_network:
+    driver: bridge

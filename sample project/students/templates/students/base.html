@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'students/css/style.css' %}">
+</head>
+<body>
+<div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-badge">SM</div>
+            <div>
+                <div class="brand-title">StudentHub</div>
+                <div class="brand-subtitle">Docker &amp; Django Lab</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <a href="{% url 'dashboard' %}" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">&#9635;</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'student_list' %}" class="nav-link {% if active_nav == 'students' %}active{% endif %}">
+                <span class="nav-icon">&#9783;</span>
+                <span>Students</span>
+            </a>
+            <a href="{% url 'student_create' %}" class="nav-link {% if active_nav == 'add_student' %}active{% endif %}">
+                <span class="nav-icon">+</span>
+                <span>Add Student</span>
+            </a>
+            <a href="{% url 'health_check' %}" target="_blank" rel="noopener" class="nav-link">
+                <span class="nav-icon">&#9829;</span>
+                <span>System Health</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="stack-pill">Django 6.1 &bull; PostgreSQL &bull; Redis</div>
+            <p class="env-note">Local learning environment</p>
+        </div>
+    </aside>
+
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+                <div>
+                    <h1 class="page-heading">{% block page_title %}Dashboard{% endblock %}</h1>
+                    <p class="page-subtitle">{% block page_subtitle %}Manage student records with PostgreSQL &amp; Redis{% endblock %}</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a href="{% url 'student_create' %}" class="btn btn-primary">+ Add Student</a>
+            </div>
+        </header>
+
+        <main class="content-area">
+            {% if messages %}
+                <div class="messages-stack" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="{% static 'students/js/main.js' %}"></script>
+</body>
+</html>
